@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicação CVP - Delegação de Gandarela de Basto</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+</head>
+<body>
+    <header>
+        <div id="logo">CVP Gandarela</div>
+        <nav id="mainNav" class="hidden">
+            <a href="#" onclick="showSection('dashboardSection')">Início</a>
+            <a href="#" onclick="showSection('clientFormSection')">Clientes</a>
+            <a href="#" onclick="showSection('appointmentsSection')">Agendamentos</a>
+            <a href="#" onclick="showSection('userFormSection')">Utilizadores</a>
+            <a href="#" onclick="showSection('hoursSection')">Registo de Horas</a>
+            <a href="#" onclick="showSection('reportsSection')">Relatórios</a> <!-- Added link for Relatórios -->
+            <button id="logoutBtn" style="margin-left: 20px;">Logout</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Notification Container -->
+        <div id="notificationContainer" class="hidden" style="position: fixed; top: 10px; right: 10px; background: #f0f0f0; border: 1px solid #ccc; padding: 10px 20px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 1000; max-width: 300px;"></div>
+
+        <!-- Login Section -->
+        <section id="loginSection" class="section">
+            <div class="form-section">
+                <h2>Login</h2>
+                <form id="loginForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit">Entrar</button>
+                    <div style="margin-top: 10px;">
+                        <a href="#" id="forgotPasswordLink">Esqueceu a palavra-passe?</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Forgot Password Section -->
+        <section id="forgotPasswordSection" class="section hidden">
+            <h2>Recuperar Palavra-passe</h2>
+            <form id="forgotPasswordForm" class="form-grid">
+                <div class="form-group">
+                    <label for="forgotEmailOrUsername">Email ou Nome de Utilizador:</label>
+                    <input type="text" id="forgotEmailOrUsername" name="forgotEmailOrUsername" required />
+                </div>
+                <button type="submit">Enviar Instruções</button>
+                <button type="button" id="forgotPasswordBackBtn">Voltar</button>
+            </form>
+        </section>
+
+        <!-- Reset Password Section -->
+        <section id="resetPasswordSection" class="section hidden">
+            <h2>Alterar Palavra-passe</h2>
+            <form id="resetPasswordForm" class="form-grid">
+                <div class="form-group">
+                    <label for="resetToken">Token de Redefinição</label>
+                    <input type="text" id="resetToken" name="resetToken" required />
+                </div>
+                <div class="form-group">
+                    <label for="resetNewPassword">Nova Palavra-passe</label>
+                    <input type="password" id="resetNewPassword" name="resetNewPassword" required />
+                </div>
+                <div class="form-group">
+                    <label for="resetConfirmPassword">Confirmar Nova Palavra-passe</label>
+                    <input type="password" id="resetConfirmPassword" name="resetConfirmPassword" required />
+                </div>
+                <button type="submit">Alterar Palavra-passe</button>
+                <button type="button" id="resetPasswordBackBtn">Voltar</button>
+            </form>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="section hidden">
+            <h2>Bem-vindo ao Sistema CVP</h2>
+            <div class="stats hidden">
+                <div class="stat-card">
+                    <h3>Horas Trabalhadas <span id="workHoursClock" style="font-size: 0.8rem; font-weight: normal; margin-left: 8px;">00:00:00</span></h3>
+                    <p id="activeClientsCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Funcionários</h3>
+                    <p id="activeEmployeesCount">0</p>
+                </div>
+            </div>
+        <div class="dashboard-actions hidden">
+            <button onclick="showSection('clientFormSection')">Registar Cliente</button>
+            <button onclick="showSection('clientTableSection')">Ver Clientes</button>
+            <button onclick="showSection('appointmentsSection')">Agendamento</button>
+            <button onclick="showSection('userFormSection')">Registar Funcionário</button>
+            <button onclick="showSection('userTableSection')">Ver Funcionários</button>
+            <button onclick="showSection('hoursSection')">Registo de Horas</button>
+            <button onclick="showSection('reportsSection')">Relatórios</button>
+            <button id="dashboardChangePasswordBtn">Alterar Palavra-passe</button>
+        </div>
+        </section>
+        <section id="clientFormSection" class="section hidden form-section">
+            <h2>Registo de Cliente</h2>
+            <form id="clientForm" class="form-grid">
+                <div class="form-group">
+                    <label for="clientName">Nome</label>
+                    <input type="text" id="clientName" required>
+                </div>
+                <div class="form-group">
+                    <label for="clientCode">Código Cliente</label>
+                    <input type="text" id="clientCode" required>
+                </div>
+                <div class="form-group">
+                    <label for="clientNIF">NIF</label>
+                    <input type="text" id="clientNIF" required>
+                </div>
+                <button type="submit">Registar Cliente</button>
+            </form>
+        </section>
+
+        <section id="clientTableSection" class="section hidden form-section">
+            <h2>Lista de Clientes</h2>
+            <div class="form-group">
+                <label for="clientSearchField">Procurar por:</label>
+                <select id="clientSearchField">
+                    <option value="name">Nome</option>
+                    <option value="client_code">Código Cliente</option>
+                    <option value="nif">NIF</option>
+                </select>
+                <input type="text" id="clientSearchInput" placeholder="Pesquisar...">
+            </div>
+            <table id="clientTable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Código Cliente</th>
+                        <th>NIF</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Client rows will be inserted here dynamically -->
+                </tbody>
+            </table>
+        </section>
+
+        <section id="appointmentsSection" class="section hidden">
+            <h2>Agendamento</h2>
+            <div id="calendarContainer">
+                <div id="fullCalendar"></div>
+            </div>
+
+            <div id="appointmentPopup" class="hidden">
+                <form id="popupForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="popupName">Nome</label>
+                        <input type="text" id="popupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="popupDestination">Destino</label>
+                        <input type="text" id="popupDestination" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="popupObservations">Observações</label>
+                        <textarea id="popupObservations" rows="3"></textarea>
+                    </div>
+                    <button type="submit">Agendar</button>
+                    <button type="button" id="popupCancel">Cancelar</button>
+                </form>
+            </div>
+
+            <!-- Appointment Details Popup -->
+            <div id="appointmentDetailsPopup" class="hidden">
+                <div class="details-content">
+                    <h3>Detalhes do Agendamento</h3>
+                    <p><strong>Nome:</strong> <span id="detailName"></span></p>
+                    <p><strong>Destino:</strong> <span id="detailDestination"></span></p>
+                    <p><strong>Observações:</strong> <span id="detailDescription"></span></p>
+                    <p><strong>Data:</strong> <span id="detailDate"></span></p>
+                    <p><strong>Hora:</strong> <span id="detailTime"></span></p>
+                    <button id="detailsCloseBtn">Fechar</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="userFormSection" class="form-section hidden">
+            <h2>Registo de Funcionário</h2>
+            <form id="userForm" class="form-grid">
+                <div class="form-group">
+                    <label for="userName">Nome</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label for="userUsername">Username</label>
+                    <input type="text" id="userUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="userPassword">Password</label>
+                    <input type="password" id="userPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="userRole">Função</label>
+                    <select id="userRole" required>
+                        <option value="admin">Administrador</option>
+                        <option value="staff">Funcionário</option>
+                    </select>
+                </div>
+                <button type="submit">Registar</button>
+            </form>
+        </section>
+
+        <section id="userTableSection" class="section hidden form-section">
+            <h2>Lista de Funcionários</h2>
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Username</th>
+                        <th>Função</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- User rows will be inserted here dynamically -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Hours Registration Section -->
+        <section id="hoursSection" class="section hidden">
+            <h2>Registo de Horas</h2>
+            <div class="time-buttons">
+                <button class="btn-primary" onclick="registerTime('start')">Entrada</button>
+                <button class="btn-secondary" onclick="registerTime('break-start')">Início Pausa</button>
+                <button class="btn-secondary" onclick="registerTime('break-end')">Fim Pausa</button>
+                <button class="btn-primary" onclick="registerTime('end')">Saída</button>
+            </div>
+            
+            <div class="time-summary">
+                <h3>Resumo do Dia</h3>
+                <p>Entrada: <span id="startTimeDisplay">--:--</span></p>
+                <p>Saída: <span id="endTimeDisplay">--:--</span></p>
+                <p>Total Horas: <span id="totalHours">0h 0m</span></p>
+                <p>Horas Extras: <span id="overtimeHours">0h 0m</span></p>
+            </div>
+
+            <h3>Histórico de Registos</h3>
+            <table id="hoursTable" border="1" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Entrada</th>
+                        <th>Saída</th>
+                        <th>Pausas</th>
+                        <th>Total Horas</th>
+                        <th>Horas Extras</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Hours records will be dynamically inserted here -->
+                </tbody>
+            </table>
+
+            <!-- Edit Hour Modal -->
+            <div id="editHourModal" class="modal hidden">
+                <div class="modal-content">
+                    <h3>Editar Registo de Horas</h3>
+                    <form id="editHourForm" class="form-grid">
+                        <input type="hidden" id="editHourId">
+                        <div class="form-group">
+                            <label for="editDate">Data</label>
+                            <input type="date" id="editDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editStartTime">Entrada</label>
+                            <input type="time" id="editStartTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editEndTime">Saída</label>
+                            <input type="time" id="editEndTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editBreaks">Pausas (JSON)</label>
+                            <textarea id="editBreaks" rows="3" placeholder='[{"start":"HH:mm","end":"HH:mm"}]'></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="editTotalHours">Total Horas</label>
+                            <input type="number" step="0.01" id="editTotalHours" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editOvertimeHours">Horas Extras</label>
+                            <input type="number" step="0.01" id="editOvertimeHours" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editIsWeekend">Fim de Semana</label>
+                            <select id="editIsWeekend" required>
+                                <option value="0">Não</option>
+                                <option value="1">Sim</option>
+                            </select>
+                        </div>
+                        <button type="submit">Guardar</button>
+                        <button type="button" id="editHourCancelBtn">Cancelar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="changePasswordSection" class="section hidden form-section">
+            <h2>Alterar Palavra-passe</h2>
+            <form id="changePasswordForm" class="form-grid">
+                <div class="form-group">
+                    <label for="currentPassword">Palavra-passe Atual</label>
+                    <input type="password" id="currentPassword" name="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Nova Palavra-passe</label>
+                    <input type="password" id="newPassword" name="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirmar Nova Palavra-passe</label>
+                    <input type="password" id="confirmNewPassword" name="confirmNewPassword" required>
+                </div>
+                <button type="submit">Alterar Palavra-passe</button>
+                <button type="button" onclick="showSection('dashboardSection')">Cancelar</button>
+            </form>
+        </section>
+
+        <section id="reportsSection" class="section hidden"> <!-- Added section for Relatórios -->
+            <h2>Relatórios</h2>
+            <p>Aqui você pode visualizar relatórios.</p>
+        </section>
+    </main>
+
+    <!-- Footer removed as per user request -->
+
+    <!-- FullCalendar JS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
